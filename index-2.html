@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Safarnoma</title>
+<meta name="claude:search" content="Safarnoma sayohat kompaniyasining Telegram Mini App ko‘rinishi: asoschi haqida qisqa tanishtiruv, davlatlar katalogi va qayerga, qachon borishni yozadigan ariza formasi. Ariza yozilayotganda jonli bilet chiziladi va ariza Telegram bot orqali yuboriladi.">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: inviting travel app inside Telegram
+   IDEA a boarding pass in your pocket, Samarkand turquoise
+   PICTURE compact horizon scene with plane on its route; the form screen draws a live ticket
+   COLOUR turquoise #0a9396, sand #f4e4c6, pomegranate #e63946; Telegram theme for ground and text
+   TYPE Unbounded + Manrope
+   LAYOUT one phone column: scene, about, destinations; form is a second screen with Telegram's main button */
+:root{--bg:var(--tg-theme-bg-color,#fffaf1);--ink:var(--tg-theme-text-color,#0d2b2e);--soft:var(--tg-theme-hint-color,#5b7275);--card:var(--tg-theme-secondary-bg-color,#f4e4c6);--tq:#0a9396;--tqd:#005f63;--red:#e63946;--line:color-mix(in srgb,var(--ink) 14%,transparent)}
+@media(prefers-color-scheme:dark){:root{--bg:var(--tg-theme-bg-color,#062a30);--ink:var(--tg-theme-text-color,#eaf6f3);--soft:var(--tg-theme-hint-color,#a9c7c4);--card:var(--tg-theme-secondary-bg-color,#0c3a40)}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.pad{padding:20px 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;border-radius:14px;border:0;background:var(--red);color:#fff;font:700 16px Manrope,sans-serif;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.screen{display:none;padding-bottom:96px}.screen.on{display:block}
+body.tg .screen{padding-bottom:24px}
+.fallback{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);z-index:30}
+body.tg .fallback{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<main class="screen on" id="home">
+<style>
+.hero{position:relative;height:300px;background:linear-gradient(#7fd3cf,#f4e4c6 80%);color:#0d2b2e;overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .t{position:relative;z-index:2;padding:22px 16px 0}
+.hero h1{font-size:28px;max-width:13ch}
+.hero p{margin:8px 0 0;font-weight:500;max-width:28ch;font-size:15px}
+</style>
+<section class="hero">
+  <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#ff8a5b"/></linearGradient></defs>
+    <circle cx="330" cy="150" r="48" fill="url(#sun)"/>
+    <path d="M0 220 L50 185 L95 210 L150 170 L205 205 L260 175 L320 210 L400 180 L400 300 L0 300Z" fill="#9ccfc8" opacity=".75"/>
+    <g fill="#2a6f72">
+      <rect x="30" y="210" width="60" height="40"/><path d="M38 210 Q60 172 82 210Z"/><rect x="20" y="180" width="9" height="70"/><rect x="91" y="180" width="9" height="70"/>
+      <path d="M170 250 L182 170 L184 155 L186 170 L198 250 L190 250 L184 205 L178 250Z"/>
+      <path d="M240 250 L272 205 L304 250Z" fill="#c98a4a"/><path d="M272 205 L304 250 L282 250Z" fill="#a86c36"/>
+      <rect x="345" y="222" width="22" height="28"/><path d="M336 225 h40 l-9 -10 h-22z"/><rect x="349" y="198" width="14" height="14"/><path d="M341 201 h30 l-8 -9 h-14z"/>
+    </g>
+    <path d="M0 255 Q100 230 200 250 T400 240 L400 300 L0 300Z" fill="#0a9396"/>
+    <path d="M0 280 Q120 262 240 278 T400 272 L400 300 L0 300Z" fill="#005f63"/>
+    <path id="route" d="M20 250 C 120 130, 250 110, 390 120" fill="none" stroke="#e63946" stroke-width="2.5" stroke-dasharray="7 7"/>
+    <circle cx="20" cy="250" r="6" fill="#e63946"/>
+    <g><path d="M-14 0 L11 -3 Q17 0 11 3 Z M-3 -1 L-9 -14 L-4 -14 L5 -1 Z M-3 1 L-9 14 L-4 14 L5 1 Z M-13 -1 L-17 -7 L-14 -7 L-9 -1Z M-13 1 L-17 7 L-14 7 L-9 1Z" fill="#fff" stroke="#0d2b2e" stroke-width="1.2"/>
+      <animateMotion dur="12s" repeatCount="indefinite" rotate="auto"><mpath href="#route"/></animateMotion></g>
+  </svg>
+  <div class="t"><h1 id="hello">Dunyo bo‘ylab safar Toshkentdan boshlanadi</h1><p>Davlatni tanlang, qachon borishingizni yozing — qolganini biz tayyorlaymiz.</p></div>
+</section>
+
+<style>
+.about{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;background:var(--tq);color:#fff;border-radius:20px;padding:16px;margin:-26px 16px 0;position:relative;z-index:3}
+.about svg{width:84px;height:84px}
+.about h2{font-size:18px}
+.about p{margin:4px 0 0;font-size:14px;opacity:.95}
+.what{display:grid;gap:10px;margin-top:16px}
+.what div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border-radius:16px;padding:12px 14px}
+.what b{display:block;font-size:15px}
+.what p{margin:2px 0 0;font-size:14px;color:var(--soft)}
+</style>
+<section class="about" aria-label="Asoschi">
+  <svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#f4e4c6"/><circle cx="42" cy="42" r="40" fill="none" stroke="#e63946" stroke-width="3" stroke-dasharray="5 6"/><text x="42" y="56" text-anchor="middle" font-family="Unbounded" font-weight="700" font-size="38" fill="#005f63">X</text></svg>
+  <div><h2>Xikmatillo — asoschi</h2><p>Safarnoma har bir o‘zbekistonlik dunyoni oson va ishonch bilan ko‘rishi uchun tashkil etilgan.</p></div>
+</section>
+<section class="pad">
+  <h2 style="font-size:20px">Bu ilovada nima qilasiz?</h2>
+  <div class="what">
+    <div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#0a9396" stroke-width="3"/><path d="M4 20h32M20 4c-8 9-8 23 0 32M20 4c8 9 8 23 0 32" fill="none" stroke="#0a9396" stroke-width="2"/></svg><div><b>Davlatni tanlaysiz</b><p>12 ta yo‘nalish: mavsum, parvoz vaqti, nimani ko‘rish kerak.</p></div></div>
+    <div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="27" rx="4" fill="none" stroke="#0a9396" stroke-width="3"/><path d="M5 16h30M13 4v8M27 4v8" stroke="#0a9396" stroke-width="3"/><rect x="21" y="22" width="8" height="7" fill="#e63946"/></svg><div><b>Sanani yozasiz</b><p>Qachon ketib, qachon qaytishingizni va necha kishi ekanini.</p></div></div>
+    <div><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 18L36 6 26 34 21 22z" fill="#e63946"/></svg><div><b>Biz bog‘lanamiz</b><p>Ariza menejerga Telegramda boradi, u sizga variant va narxni aytadi.</p></div></div>
+  </div>
+</section>
+
+<style>
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.dh h2{font-size:20px}
+.rand{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--tq);background:transparent;color:var(--ink);font:700 14px Manrope;cursor:pointer;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin:0 -16px 12px;padding-inline:16px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--card);color:var(--ink);font:700 14px Manrope;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--tq);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dc{background:var(--card);border-radius:18px;overflow:hidden;border:0;padding:0;text-align:left;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column}
+.dc svg{display:block;width:100%;height:96px}
+.dc span{display:block;padding:8px 12px 0;font:700 15px Unbounded,sans-serif}
+.dc small{display:block;padding:2px 12px 12px;color:var(--soft);font-size:13px}
+.dc.hl{outline:3px solid var(--red)}
+.note{font-size:13px;color:var(--soft);margin:12px 0 0}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="pad" style="padding-top:4px">
+  <div class="dh"><h2>Yo‘nalishlar</h2><button class="rand" id="rand" type="button">Tasodifiy</button></div>
+  <div class="chips" id="chips" role="group" aria-label="Mintaqalar"></div>
+  <div class="grid" id="grid"></div>
+  <p class="note">Parvoz vaqtlari Toshkentdan taxminiy.</p>
+</section>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:40;display:none}
+.sheet.on{display:block}
+.sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet .box{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:22px 22px 0 0;max-height:88%;overflow:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom));animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.sheet svg{display:block;width:100%;height:170px}
+.sheet .in{padding:16px}
+.sheet h2{font-size:24px}
+.sheet .meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--soft);font-size:14px;margin:6px 0 10px}
+.sheet .meta span{white-space:nowrap}
+.sheet ul{margin:0 0 16px;padding-left:20px}
+.sheet .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#0d2b2e;font:700 20px Manrope;cursor:pointer}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sN">
+  <div class="bg" data-close></div>
+  <div class="box"><button class="x" type="button" data-close aria-label="Yopish">×</button><div id="sArt"></div>
+    <div class="in"><h2 id="sN"></h2><div class="meta" id="sM"></div><ul id="sH"></ul><button class="btn" type="button" id="sGo">Shu davlatga ariza</button></div></div>
+</div>
+
+<main class="screen" id="form">
+<style>
+.ticket{display:grid;grid-template-columns:minmax(0,1fr) 58px;background:#fff;color:#0d2b2e;border-radius:18px;overflow:hidden;box-shadow:0 14px 30px -20px rgba(0,60,63,.7)}
+.ticket .main{padding:0 16px 14px}
+.ticket .top{background:var(--tq);color:#fff;margin:0 -16px 12px;padding:10px 16px;display:flex;justify-content:space-between;font:700 13px Manrope}
+.route{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.route b{font:700 24px Unbounded}
+.route small{display:block;font:500 12px Manrope;color:#4b6466}
+.route .ln{flex:1;border-top:2px dashed #e63946;position:relative}
+.route .ln::after{content:"✈";position:absolute;left:50%;top:-12px;transform:translateX(-50%);color:#e63946}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.kv span{display:block;font-size:12px;color:#4b6466}
+.kv strong{font-size:15px;overflow-wrap:anywhere}
+.stub{background:#f4e4c6;border-left:3px dashed #0a9396;display:grid;place-items:center;padding:10px 4px}
+.stub svg{width:40px;height:auto}
+form{display:grid;gap:14px;margin-top:18px}
+label{display:grid;gap:6px;font-weight:700;font-size:14px}
+input,select,textarea{font:16px Manrope,sans-serif;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+textarea{min-height:84px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.telrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.telrow button{min-height:48px;padding:0 12px;border-radius:14px;border:2px solid var(--tq);background:transparent;color:var(--ink);font:700 13px Manrope;cursor:pointer}
+.step{display:flex;align-items:center;gap:10px;margin-top:6px}
+.step button{width:48px;height:48px;border-radius:14px;border:2px solid var(--tq);background:transparent;color:var(--ink);font:700 22px Manrope;cursor:pointer}
+.step output{font:700 22px Unbounded;min-width:2ch;text-align:center}
+.msg{border-radius:14px;padding:12px 14px;font-weight:500;display:none;font-size:15px}
+.msg.err{display:block;background:color-mix(in srgb,var(--red) 16%,var(--bg))}
+.msg.ok{display:block;background:color-mix(in srgb,var(--tq) 18%,var(--bg))}
+.back{background:none;border:0;color:var(--tq);font:700 15px Manrope;padding:8px 0;cursor:pointer;margin-bottom:8px}
+body.tg .back{display:none}
+@media(max-width:360px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="pad">
+  <button class="back" type="button" id="back">← Orqaga</button>
+  <h1 style="font-size:24px;margin-bottom:14px">Safaringizni yozing</h1>
+  <div class="ticket" aria-label="Safar biletingiz">
+    <div class="main">
+      <div class="top"><span>SAFARNOMA</span><span id="tNo">SN-0000</span></div>
+      <div class="route"><div><b>TAS</b><small>Toshkent</small></div><div class="ln"></div><div style="text-align:right"><b id="tCode">IST</b><small id="tCity">Istanbul</small></div></div>
+      <div class="kv">
+        <div><span>Yo‘lovchi</span><strong id="tName">Ismingiz</strong></div>
+        <div><span>Kishi</span><strong id="tPax">2</strong></div>
+        <div><span>Ketish</span><strong id="tD1">—</strong></div>
+        <div><span>Qaytish</span><strong id="tD2">—</strong></div>
+      </div>
+    </div>
+    <div class="stub"><svg viewBox="0 0 40 120" aria-hidden="true" id="bars"></svg></div>
+  </div>
+  <form id="f" novalidate>
+    <label for="ism">Ism va familiya*<input id="ism" autocomplete="name" placeholder="Masalan: Aziza Karimova"></label>
+    <label for="tel">Telefon raqam*
+      <div class="telrow"><input id="tel" type="tel" autocomplete="tel" placeholder="+998 90 123 45 67"><button type="button" id="getTel">Telegramdan olish</button></div></label>
+    <label for="dav">Qayerga borasiz?*<select id="dav"></select></label>
+    <div class="two">
+      <label for="d1">Ketish*<input id="d1" type="date"></label>
+      <label for="d2">Qaytish<input id="d2" type="date"></label>
+    </div>
+    <div class="two">
+      <div><span style="font-weight:700;font-size:14px">Necha kishi?</span>
+        <div class="step"><button type="button" id="minus" aria-label="Kamaytirish">−</button><output id="kishi">2</output><button type="button" id="plus" aria-label="Ko‘paytirish">+</button></div></div>
+      <label for="tur">Safar turi<select id="tur"><option>Dam olish</option><option>Oilaviy safar</option><option>Asal oyi</option><option>Ekskursiya</option><option>Shopping</option><option>Ish safari</option></select></label>
+    </div>
+    <label for="izoh">Qo‘shimcha istaklar<textarea id="izoh" maxlength="500" placeholder="Masalan: dengiz bo‘yidagi mehmonxona"></textarea></label>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+</div>
+</main>
+
+<div class="fallback"><button class="btn" type="button" id="fbBtn">Ariza qoldirish</button></div>
+
+<script>
+{
+const tg=window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData!==undefined?window.Telegram.WebApp:null;
+const inTg=!!(tg&&tg.initData);
+const $=s=>document.querySelector(s);
+const C=[
+ {id:'tr',n:'Turkiya',c:'Istanbul',code:'IST',r:'Yevropa',f:'~4,5 soat',s:'Aprel–oktabr',h:['Ayasofya va Ko‘k masjid','Kapadokiyada shar uchish','Antaliya plyajlari'],col:['#e63946','#ffb4a2'],e:'dome'},
+ {id:'ae',n:'BAA',c:'Dubay',code:'DXB',r:'Yaqin Sharq',f:'~3,5 soat',s:'Noyabr–mart',h:['Burj Xalifa','Cho‘l safari','Dubay Mall va shopping'],col:['#f4a261','#ffe8c2'],e:'tower'},
+ {id:'ge',n:'Gruziya',c:'Tbilisi',code:'TBS',r:'Yevropa',f:'~3 soat',s:'May–oktabr',h:['Eski Tbilisi','Batumi dengizi','Kazbegi tog‘lari'],col:['#2a9d8f','#b8e6dc'],e:'mount'},
+ {id:'eg',n:'Misr',c:'Sharm al-Shayx',code:'SSH',r:'Afrika',f:'~5,5 soat',s:'Oktabr–aprel',h:['Giza piramidalari','Qizil dengizda sho‘ng‘ish','Nil bo‘ylab sayr'],col:['#e9c46a','#fff1c9'],e:'pyr'},
+ {id:'th',n:'Tailand',c:'Bangkok',code:'BKK',r:'Osiyo',f:'~6,5 soat',s:'Noyabr–fevral',h:['Puket va Pattaya','Ibodatxonalar','Suzuvchi bozorlar'],col:['#e76f51','#ffd6c2'],e:'pag'},
+ {id:'my',n:'Malayziya',c:'Kuala-Lumpur',code:'KUL',r:'Osiyo',f:'~7 soat',s:'Dekabr–aprel',h:['Petronas minoralari','Langkavi oroli','Batu g‘orlari'],col:['#264653','#a8d5e2'],e:'tower'},
+ {id:'jp',n:'Yaponiya',c:'Tokio',code:'NRT',r:'Osiyo',f:'~10 soat',s:'Mart–may',h:['Sakura gullashi','Kioto ibodatxonalari','Fudziyama'],col:['#d62828','#ffd1d1'],e:'mount'},
+ {id:'kr',n:'Janubiy Koreya',c:'Seul',code:'ICN',r:'Osiyo',f:'~6,5 soat',s:'Aprel–iyun',h:['Gyeongbokgung saroyi','Jeju oroli','K-pop va Myeongdong'],col:['#3a86ff','#cfe0ff'],e:'pag'},
+ {id:'id',n:'Indoneziya',c:'Bali',code:'DPS',r:'Osiyo',f:'~11 soat',s:'Aprel–oktabr',h:['Ubud sholi maydonlari','Okean qirg‘oqlari','Vulqonga chiqish'],col:['#06a77d','#c6f1e0'],e:'palm'},
+ {id:'mv',n:'Maldiv orollari',c:'Male',code:'MLE',r:'Osiyo',f:'~6 soat',s:'Noyabr–aprel',h:['Suv ustidagi villalar','Snorkeling','Oq qumli plyajlar'],col:['#00b4d8','#caf0f8'],e:'palm'},
+ {id:'it',n:'Italiya',c:'Rim',code:'FCO',r:'Yevropa',f:'~6 soat',s:'Aprel–iyun',h:['Kolizey','Venetsiya kanallari','Toskana taomlari'],col:['#588157','#dde5b6'],e:'arch'},
+ {id:'fr',n:'Fransiya',c:'Parij',code:'CDG',r:'Yevropa',f:'~7 soat',s:'May–sentabr',h:['Eyfel minorasi','Luvr muzeyi','Disneyland Parij'],col:['#3d5a80','#e0fbfc'],e:'tower'}
+];
+const R=['Hammasi','Osiyo','Yevropa','Yaqin Sharq','Afrika'];
+const emb={
+ dome:'<rect x="90" y="80" width="80" height="50"/><path d="M100 80 Q130 30 160 80Z"/><rect x="74" y="50" width="12" height="80"/><rect x="174" y="50" width="12" height="80"/>',
+ tower:'<path d="M118 130 L128 50 L130 20 L132 50 L142 130Z"/><rect x="160" y="80" width="18" height="50"/><rect x="84" y="90" width="20" height="40"/>',
+ mount:'<path d="M40 130 L110 40 L180 130Z"/><path d="M95 60 L110 40 L125 60 L117 56 L110 62 L102 56Z" fill="#fff"/><path d="M140 130 L190 75 L240 130Z" opacity=".7"/>',
+ pyr:'<path d="M60 130 L120 55 L180 130Z"/><path d="M150 130 L190 85 L230 130Z" opacity=".75"/>',
+ pag:'<rect x="115" y="96" width="30" height="34"/><path d="M98 98 h64 l-14 -14 h-36z"/><rect x="119" y="70" width="22" height="16"/><path d="M106 74 h48 l-12 -12 h-24z"/><rect x="128" y="40" width="4" height="20"/>',
+ palm:'<ellipse cx="130" cy="132" rx="90" ry="10"/><path d="M128 130 q4 -40 -4 -66" stroke="currentColor" stroke-width="7" fill="none"/><path d="M124 64 q-30 -6 -44 12 q24 -6 44 -10 q-6 -24 -30 -30 q24 4 34 26 q10 -22 32 -24 q-16 12 -22 28 q28 -2 40 14 q-24 -6 -54 -16z"/>',
+ arch:'<path d="M70 130 V70 Q70 40 130 40 Q190 40 190 70 V130 H160 V80 Q160 64 130 64 Q100 64 100 80 V130Z"/><rect x="66" y="54" width="128" height="6"/>'
+};
+const art=(c,k)=>`<svg viewBox="0 0 260 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="g${k}${c.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c.col[1]}"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><rect width="260" height="150" fill="url(#g${k}${c.id})"/><circle cx="210" cy="40" r="20" fill="#ffd36b"/><g fill="${c.col[0]}" color="${c.col[0]}">${emb[c.e]}</g><rect y="130" width="260" height="20" fill="${c.col[0]}"/></svg>`;
+const haptic=t=>{try{tg&&tg.HapticFeedback&&(t==='sel'?tg.HapticFeedback.selectionChanged():tg.HapticFeedback.notificationOccurred(t))}catch(e){}};
+
+/* Telegram setup */
+if(inTg){
+ document.body.classList.add('tg');
+ tg.ready();tg.expand();
+ try{tg.setHeaderColor&&tg.setHeaderColor('#7fd3cf');}catch(e){}
+ const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;
+ if(u){$('#ism').value=[u.first_name,u.last_name].filter(Boolean).join(' ');$('#hello').textContent=`${u.first_name}, dunyo bo‘ylab safar Toshkentdan boshlanadi`;}
+}
+
+/* catalog */
+let reg='Hammasi';
+$('#chips').innerHTML=R.map(x=>`<button class="chip" type="button" data-r="${x}" aria-pressed="${x===reg}">${x}</button>`).join('');
+function grid(){$('#grid').innerHTML=C.filter(c=>reg==='Hammasi'||c.r===reg).map(c=>`<button class="dc" type="button" id="c-${c.id}" data-id="${c.id}">${art(c,'a')}<span>${c.n}</span><small>${c.c} · ${c.f}</small></button>`).join('');}
+grid();
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;reg=b.dataset.r;haptic('sel');for(const x of document.querySelectorAll('.chip'))x.setAttribute('aria-pressed',x.dataset.r===reg);grid();});
+let cur=null;
+function openSheet(id){
+ cur=C.find(c=>c.id===id);if(!cur)return;haptic('sel');
+ $('#sArt').innerHTML=art(cur,'s');$('#sN').textContent=cur.n;
+ $('#sM').innerHTML=`<span>${cur.c}</span><span>✈ ${cur.f}</span><span>Mavsum: ${cur.s}</span>`;
+ $('#sH').innerHTML=cur.h.map(x=>`<li>${x}</li>`).join('');
+ $('#sheet').classList.add('on');
+}
+const closeSheet=()=>$('#sheet').classList.remove('on');
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)openSheet(b.dataset.id);});
+$('#sheet').addEventListener('click',e=>{if(e.target.closest('[data-close]'))closeSheet();});
+$('#sGo').addEventListener('click',()=>{$('#dav').value=cur.id;closeSheet();go('form');});
+$('#rand').addEventListener('click',()=>{reg='Hammasi';for(const x of document.querySelectorAll('.chip'))x.setAttribute('aria-pressed',x.dataset.r===reg);grid();const c=C[Math.floor(Math.random()*C.length)];const el=$('#c-'+c.id);el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('hl');setTimeout(()=>{el.classList.remove('hl');openSheet(c.id);},700);});
+
+/* screens + main button */
+let screen='home';
+function go(s){
+ screen=s;for(const m of document.querySelectorAll('.screen'))m.classList.toggle('on',m.id===s);
+ window.scrollTo(0,0);
+ const label=s==='home'?'Ariza qoldirish':'Arizani yuborish';
+ $('#fbBtn').textContent=label;
+ if(inTg){
+  tg.MainButton.setParams({text:label,color:'#e63946',text_color:'#ffffff',is_visible:true});
+  s==='form'?tg.BackButton.show():tg.BackButton.hide();
+ }
+ tick();
+}
+function primary(){if(screen==='home')go('form');else send();}
+$('#fbBtn').addEventListener('click',primary);
+$('#back').addEventListener('click',()=>go('home'));
+if(inTg){tg.MainButton.onClick(primary);tg.BackButton.onClick(()=>{if($('#sheet').classList.contains('on'))closeSheet();else go('home');});}
+
+/* form */
+$('#dav').innerHTML=C.map(c=>`<option value="${c.id}">${c.n} — ${c.c}</option>`).join('')+'<option value="boshqa">Boshqa davlat (izohda yozing)</option>';
+const pad2=n=>String(n).padStart(2,'0'),loc=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+$('#d1').min=loc(new Date());$('#d2').min=loc(new Date());
+const M=['yan','fev','mar','apr','may','iyn','iyl','avg','sen','okt','noy','dek'];
+const fmt=v=>{if(!v)return'—';const[y,m,d]=v.split('-').map(Number);return`${d} ${M[m-1]} ${y}`;};
+let pax=2;
+function tick(){
+ const c=C.find(x=>x.id===$('#dav').value);
+ $('#tCode').textContent=c?c.code:'???';$('#tCity').textContent=c?c.c:'Boshqa';
+ $('#tName').textContent=$('#ism').value.trim()||'Ismingiz';
+ $('#tPax').textContent=pax;$('#kishi').textContent=pax;
+ $('#tD1').textContent=fmt($('#d1').value);$('#tD2').textContent=fmt($('#d2').value);
+ const seed=[...($('#ism').value+$('#dav').value+$('#d1').value)].reduce((a,ch)=>a*31+ch.charCodeAt(0)>>>0,7);
+ $('#tNo').textContent='SN-'+String(seed%10000).padStart(4,'0');
+ let s=seed||1,b='';for(let y=4;y<116;){s=s*16807%2147483647;const h=1+s%4;b+=`<rect x="4" y="${y}" width="32" height="${h}" fill="#0d2b2e"/>`;y+=h+1+(s>>3)%3;}
+ $('#bars').innerHTML=b;
+}
+$('#f').addEventListener('input',tick);$('#f').addEventListener('change',tick);
+$('#f').addEventListener('submit',e=>{e.preventDefault();send();});
+$('#minus').addEventListener('click',()=>{pax=Math.max(1,pax-1);haptic('sel');tick();});
+$('#plus').addEventListener('click',()=>{pax=Math.min(30,pax+1);haptic('sel');tick();});
+const getTel=$('#getTel');
+if(!(inTg&&tg.requestContact))getTel.style.display='none';
+getTel.addEventListener('click',()=>{
+ tg.requestContact((ok,res)=>{
+  const p=res&&res.responseUnsafe&&res.responseUnsafe.contact&&res.responseUnsafe.contact.phone_number;
+  if(ok&&p){$('#tel').value=(p.startsWith('+')?'':'+')+p;tick();haptic('success');}
+  else if(ok){show('Raqamingiz botga yuborildi. Uni shu yerga ham yozib qo‘ying.',true);}
+ });
+});
+function show(t,ok){const m=$('#msg');m.className='msg '+(ok?'ok':'err');m.textContent=t;}
+function send(){
+ const ism=$('#ism').value.trim(),tel=$('#tel').value.trim(),d1=$('#d1').value,d2=$('#d2').value;
+ if(!ism||!tel||!d1){show('Iltimos, ism, telefon va ketish sanasini to‘ldiring.',false);haptic('error');(!ism?$('#ism'):!tel?$('#tel'):$('#d1')).focus();return;}
+ if(tel.replace(/\D/g,'').length<9){show('Telefon raqamni to‘liq yozing.',false);haptic('error');$('#tel').focus();return;}
+ if(d2&&d2<d1){show('Qaytish sanasi ketish sanasidan keyin bo‘lishi kerak.',false);haptic('error');$('#d2').focus();return;}
+ const c=C.find(x=>x.id===$('#dav').value);
+ const data={ism,tel,davlat:c?`${c.n} (${c.c})`:'Boshqa',d1,d2,kishi:pax,tur:$('#tur').value,izoh:$('#izoh').value.trim().slice(0,500)};
+ if(!inTg){show('Bu ko‘rinish faqat namoyish uchun. Ariza Telegram botdagi “Sayohat tanlash” tugmasi orqali ochilganda yuboriladi.',false);return;}
+ try{haptic('success');tg.sendData(JSON.stringify(data));}
+ catch(err){show('Ariza yuborilmadi. Ilovani botdagi pastki “Sayohat tanlash” tugmasi orqali oching va qayta urinib ko‘ring.',false);haptic('error');}
+}
+go('home');
+}
+</script>
+</body>
+</html>
